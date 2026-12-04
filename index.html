@@ -23,6 +23,21 @@
 
 </style></head><body>
 <div id="splash"><div class="stars"></div><div class="meteor"></div><div class="brandIntro"><div class="brandIcon"><svg viewBox="0 0 64 64" fill="none"><path d="M31 4l5.2 19.8L56 30l-19.8 5.2L31 55l-5.2-19.8L6 30l19.8-6.2L31 4Z" fill="#f5dcff"/><path d="M49 4l2.5 8.5L60 15l-8.5 2.5L49 26l-2.5-8.5L38 15l8.5-2.5L49 4Z" fill="#83dcff"/></svg></div><h1>Khayal Studio</h1><p>اصنع عالمك بخيالك ✦</p></div></div>
+<script>
+(function(){
+  var splash=document.getElementById("splash");
+  if(!splash)return;
+  function openApp(){
+    splash.classList.add("hide");
+    splash.style.opacity="0";
+    splash.style.visibility="hidden";
+    splash.style.pointerEvents="none";
+    window.setTimeout(function(){splash.style.display="none";},900);
+  }
+  window.setTimeout(openApp,7400);
+  window.setTimeout(openApp,10000);
+})();
+</script>
 
 <div class="modal" id="welcome" hidden><div class="modalBox"><div style="font-size:35px">✦</div><h2 data-t="chooseLanguage">اختار لغة التطبيق</h2><p class="hint" data-t="firstVisit">تقدر تغيّر اللغة بعد كده من قائمة الثلاث نقط.</p><button onclick="setLanguage('ar')">العربية</button><button onclick="setLanguage('en')">English</button></div></div>
 <main class="wrap"><div class="top"><button class="dots" id="menuBtn" aria-label="Menu">⋮</button><div class="menu" id="menu" hidden><strong data-t="language">لغة التطبيق</strong><button onclick="setLanguage('ar')">العربية</button><button onclick="setLanguage('en')">English</button><button id="historyJump" data-t="history">المشاريع السابقة</button><button id="galleryJump" data-t="gallery">معرض الفيديوهات</button><button id="installBtn" class="installBtn" hidden>تثبيت التطبيق</button></div></div>
@@ -64,8 +79,7 @@ window.removeGallery=async id=>{const db=await openDB();db.transaction("files","
 $("saveGallery").onclick=async()=>{const f=$("resultFile").files[0];if(!f){alert(t("needFile"));return}try{const db=await openDB();db.transaction("files","readwrite").objectStore("files").add({name:f.name,type:f.type,blob:f,date:new Date().toLocaleString()});alert(t("fileSaved"));$("resultFile").value="";renderGallery()}catch(e){alert("Could not save this file in this browser.")}};
 renderHistory();renderGallery();
 const splash=document.getElementById("splash");
-function closeSplash(){if(splash)splash.classList.add("hide")}
-// Keep the intro visible through the complete logo animation, then wait 3 seconds.
+function closeSplash(){if(splash){splash.classList.add("hide");splash.style.display="none"}}
 setTimeout(closeSplash,7400);
 function playIntroSound(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(900,c.currentTime);o.frequency.exponentialRampToValueAtTime(170,c.currentTime+.7);g.gain.setValueAtTime(.001,c.currentTime);g.gain.exponentialRampToValueAtTime(.13,c.currentTime+.08);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.8);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.82);setTimeout(()=>c.close(),1000)}catch(e){}}
 splash.addEventListener("pointerdown",playIntroSound,{once:true});
