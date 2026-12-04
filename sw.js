@@ -1,4 +1,4 @@
-const CACHE="khayal-studio-v5";
+const CACHE="khayal-studio-v6";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
