@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Orange Hood Brawler 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial}#scene{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px}header{text-align:center;text-shadow:0 3px 12px #0008}h1{font-size:clamp(22px,5vw,36px);margin:0;color:#ff9b26;letter-spacing:1px}p{margin:5px 0;color:#d8e2f0;font-size:13px}.controls{pointer-events:auto;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding-bottom:max(12px,env(safe-area-inset-bottom))}button{border:1px solid #ffffff40;background:#18263bdc;color:white;border-radius:14px;padding:13px 19px;font-weight:800;font-size:14px;min-width:76px;box-shadow:0 5px 18px #0006;backdrop-filter:blur(8px)}button.active{background:#ff8b1f;color:#171717;border-color:#ffd08a}#hint{position:fixed;left:0;right:0;bottom:90px;text-align:center;color:#dce7f4;font-size:12px;pointer-events:none;text-shadow:0 2px 8px #000}#status{font-size:12px;color:#b8c8dd}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="hud"><header><h1>ORANGE HOOD BRAWLER</h1><p>3D character • drag to rotate • camera orbits automatically</p><div id="status">Animation: IDLE</div></header><div class="controls"><button data-mode="idle" class="active">IDLE</button><button data-mode="walk">WALK</button><button data-mode="punch">PUNCH</button><button data-mode="super">SUPER</button></div></div>
+<div id="hint">Drag to look around • Pinch to zoom</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,9,22);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,2.6,8.8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbfdcff,0x253047,2));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,8,5);key.castShadow=true;scene.add(key);const rim=new THREE.PointLight(0xff8124,22,12);rim.position.set(-4,3,-3);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(7,64),new THREE.MeshStandardMaterial({color:0x202e43,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);const grid=new THREE.GridHelper(14,28,0x43536c,0x29394f);grid.position.y=-.02;scene.add(grid);
+const mat=(c,r=.65,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const orange=mat(0xff861c),orange2=mat(0xffa43a),navy=mat(0x172b4a),grey=mat(0x687487),dark=mat(0x101827),skin=mat(0xe7b78c),white=mat(0xf2f4f7),glow=new THREE.MeshBasicMaterial({color:0xff8a18,transparent:true,opacity:0,side:THREE.DoubleSide});
+const root=new THREE.Group();scene.add(root);const rig=new THREE.Group();root.add(rig);
+function box(parent,size,pos,material){let g=new THREE.Group();g.position.set(...pos);parent.add(g);let mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return g}
+function sphere(parent,size,pos,material,scale=[1,1,1]){let m=new THREE.Mesh(new THREE.SphereGeometry(size,24,18),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
+const legs=[];for(let s of [-1,1]){let hip=box(rig,[.27,.72,.3],[s*.22,.63,0],navy);legs.push(hip);box(hip,[.285,.09,.315],[0,-.12,.01],orange2);sphere(rig,.22,[s*.23,.19,.13],grey,[1,.55,1.35]);box(rig,[.34,.18,.48],[s*.23,.12,.18],dark)}
+const torso=box(rig,[.88,.95,.48],[0,1.48,0],navy);box(torso,[.035,.76,.018],[0,0,.25],orange2);box(torso,[.9,.12,.5],[0,-.4,0],dark);
+const scarf=box(rig,[.72,.18,.22],[0,1.94,.28],orange2);scarf.rotation.z=-.08;const scarfTail=box(rig,[.2,.52,.13],[.38,1.65,.29],orange);scarfTail.rotation.z=-.38;
+const head=new THREE.Group();head.position.set(0,2.35,0);rig.add(head);sphere(head,.57,[0,0,0],orange,[1.02,1.08,.82]);sphere(head,.43,[0,-.06,.25],skin,[1,.94,.75]);sphere(head,.48,[0,.29,-.02],orange2,[1.16,.68,.95]);sphere(head,.3,[0,-.22,.48],navy,[1,.58,.45]);
+for(let s of [-1,1]){sphere(head,.07,[s*.16,.02,.52],white,[1.1,.7,.45]);sphere(head,.035,[s*.16,.02,.56],dark,[1,1,.5]);}
+const arms=[];for(let s of [-1,1]){let arm=new THREE.Group();arm.position.set(s*.55,1.82,0);rig.add(arm);let upper=new THREE.Mesh(new THREE.BoxGeometry(.25,.55,.28),navy);upper.position.y=-.26;upper.castShadow=true;arm.add(upper);sphere(arm,.19,[0,-.62,.08],grey,[1,1,.9]);box(arm,[.28,.13,.3],[0,-.49,0],orange);arms.push(arm)}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.055,10,64),glow);ring.rotation.x=Math.PI/2;ring.position.y=.05;root.add(ring);const burst=new THREE.Mesh(new THREE.SphereGeometry(.8,24,16),new THREE.MeshBasicMaterial({color:0xff9b28,transparent:true,opacity:0,wireframe:true}));burst.position.y=1.4;root.add(burst);
+let mode='idle',modeStart=performance.now(),drag=false,lastX=0,lastY=0,yaw=0,pitch=0,zoom=8.8;const clock=new THREE.Clock();
+function setMode(m){mode=m;modeStart=performance.now();document.getElementById('status').textContent='Animation: '+m.toUpperCase();document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+const canvas=renderer.domElement;canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.45,Math.min(.45,pitch+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('wheel',e=>{zoom=Math.max(5,Math.min(12,zoom+e.deltaY*.008))},{passive:true});
+function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime(),d=(performance.now()-modeStart)/1000;root.rotation.y=yaw+(drag?0:t*.18);camera.position.set(Math.sin(pitch)*zoom*.25,2.5+pitch*2,Math.cos(pitch)*zoom);camera.lookAt(0,1.35,0);rig.position.y=0;rig.rotation.set(0,0,0);arms[0].rotation.set(0,0,0);arms[1].rotation.set(0,0,0);legs.forEach(l=>l.rotation.set(0,0,0));scarfTail.rotation.z=-.38+Math.sin(t*5)*.04;ring.material.opacity=0;burst.material.opacity=0;burst.scale.setScalar(.01);
+if(mode==='idle'){rig.position.y=Math.sin(t*2.3)*.025;rig.rotation.z=Math.sin(t*1.4)*.018;arms[0].rotation.z=-.08;arms[1].rotation.z=.08}
+if(mode==='walk'){let w=t*7;legs[0].rotation.x=Math.sin(w)*.55;legs[1].rotation.x=-Math.sin(w)*.55;arms[0].rotation.x=-Math.sin(w)*.45;arms[1].rotation.x=Math.sin(w)*.45;rig.position.y=Math.abs(Math.sin(w))*.06}
+if(mode==='punch'){let p=d%1.35;arms[1].rotation.x=p<.25?-.25:p<.48?-.25+(p-.25)/.23*1.75:p<.8?1.5-(p-.48)/.32*1.5:0;arms[1].rotation.z=p<.25?-.25:p<.48?-.25:0;rig.rotation.y=p>.25&&p<.55?-.18:0}
+if(mode==='super'){let p=d%2.2;let charge=Math.min(1,p/.55);arms[0].rotation.x=-.8*charge;arms[1].rotation.x=-.8*charge;rig.position.y=p<.7?Math.sin(p/.7*Math.PI)*.12:p<1.1?.35:Math.max(0,.35-(p-1.1)*.8);if(p>.35&&p<1.5){ring.material.opacity=.85;ring.scale.setScalar(1+(p-.35)*1.5);burst.material.opacity=.22;burst.scale.setScalar(Math.max(.01,(p-.35)*2.6))}if(p>1&&p<1.45){rig.rotation.z=Math.sin(p*20)*.06}}
+renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
